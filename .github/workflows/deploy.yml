@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Both Projects
+    name: Build All Three Projects
     runs-on: ubuntu-latest
 
     steps:
@@ -34,29 +34,40 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      # Build Beginner Portfolio
+      # BEGINNER
       - name: Install Beginner dependencies
         run: npm ci
 
-      - name: Build Beginner Portfolio
+      - name: Build Beginner
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: npm run build
 
-      # Build Intermediate AURELLE
+      # INTERMEDIATE
       - name: Install Intermediate dependencies
         working-directory: Intermediate
         run: npm ci
 
-      - name: Build Intermediate AURELLE
+      - name: Build Intermediate
         working-directory: Intermediate
         run: npm run build
 
-      # Combine both websites
+      # ADVANCED
+      - name: Install Advanced dependencies
+        working-directory: Advanced
+        run: npm ci
+
+      - name: Build Advanced
+        working-directory: Advanced
+        run: npm run build
+
+      # COMBINE ALL THREE WEBSITES
       - name: Combine website builds
         run: |
           mkdir -p dist/Intermediate
+          mkdir -p dist/Advanced
           cp -R Intermediate/dist/. dist/Intermediate/
+          cp -R Advanced/dist/. dist/Advanced/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
